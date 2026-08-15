@@ -21,8 +21,12 @@ class CTFDScrapper():
 
     def __accessLoginPage(self):
         page = self.get("/login")
-        token = re.findall(r"<input type=\"hidden\" name=\"nonce\" value=\"(.*?)\">",page.text)
-        return token[0]
+        for tag in re.findall(r'<input[^>]*>', page.text):
+            if 'name="nonce"' in tag or 'id="nonce"' in tag:
+                match = re.search(r'value="(.*?)"', tag)
+                if match:
+                    return match.group(1)
+        raise Exception('Could not find nonce token')
 
     def get(self,path):
         return self.request.get(self.base_url  + path)
